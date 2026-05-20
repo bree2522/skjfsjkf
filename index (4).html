@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>북극곰 VS 여자친구</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Pretendard", sans-serif;
+    }
+
+    body {
+        background: linear-gradient(to bottom, #87ceeb, #ffffff);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .game-container {
+        width: 100%;
+        max-width: 800px;
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #1d3557;
+    }
+
+    .status {
+        background: #f1f5f9;
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        line-height: 1.8;
+        font-weight: bold;
+    }
+
+    .question {
+        font-size: 22px;
+        margin-bottom: 20px;
+        color: #222;
+    }
+
+    .choices button {
+        width: 100%;
+        padding: 15px;
+        margin-bottom: 12px;
+        border: none;
+        border-radius: 12px;
+        background: #457b9d;
+        color: white;
+        font-size: 17px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .choices button:hover {
+        background: #1d3557;
+        transform: scale(1.02);
+    }
+
+    .message {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 12px;
+        background: #fff8dc;
+        line-height: 1.7;
+        min-height: 100px;
+    }
+
+    .ending {
+        font-size: 20px;
+        line-height: 1.9;
+        white-space: pre-line;
+    }
+
+    .restart-btn {
+        margin-top: 25px;
+        padding: 15px;
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        background: crimson;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .restart-btn:hover {
+        background: darkred;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>🐻‍❄️ 북극곰 VS 여자친구 ❤️</h1>
+
+    <div class="status" id="status"></div>
+
+    <div class="question" id="question"></div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="message" id="message">
+        당신의 선택이 지구와 사랑의 운명을 결정합니다...
+    </div>
+
+</div>
+
+<script>
+
+const gameState = {
+    eco_power: 50,
+    gf_love: 50,
+    bear_love: 0,
+    anger_count: 0,
+    current_stage: 0
+};
+
+const questions = [
+
+{
+    question: "질문 1: 더운 집 안, 어떻게 해결할까?",
+    choices: [
+        {
+            text: "❄️ 에어컨 파워 가동",
+            effect: () => {
+                gameState.eco_power -= 15;
+                gameState.gf_love += 20;
+                gameState.bear_love -= 10;
+            },
+            message:
+            "시원한 에어컨 바람에 여자친구가 무릉도원에 온 것 같다며 극찬합니다! 하지만 실외기에서 뿜어져 나온 열기 때문에 북극에 있던 북극곰이 더워합니다."
+        },
+
+        {
+            text: "🌿 자연의 미학 (창문 열기)",
+            effect: () => {
+                gameState.eco_power += 20;
+                gameState.bear_love += 20;
+                gameState.gf_love -= 15;
+                gameState.anger_count += 1;
+            },
+            message:
+            "창문을 열자 북극곰이 북극의 시원함을 만끽합니다! 하지만 여자친구는 땀 범벅이 되어 '여기가 사우나냐?'라며 당신을 잡아먹을 듯 노려봅니다."
+        }
+    ]
+},
+
+{
+    question: "질문 2: 여자친구를 만나러 가는 길, 어떻게 갈까?",
+    choices: [
+        {
+            text: "🚗 분노의 질주 (차 이용)",
+            effect: () => {
+                gameState.eco_power -= 20;
+                gameState.gf_love += 20;
+                gameState.bear_love -= 15;
+            },
+            message:
+            "부릉부릉! 슈퍼카를 끌고 나타난 당신의 모습에 여자친구가 하트를 뿅뿅 날립니다. 하지만 당신이 뿜어낸 매연 때문에 북극곰이 방독면을 쓰기 시작했습니다."
+        },
+
+        {
+            text: "🚶‍♂️ 뚜벅뚜벅 걸어간다",
+            effect: () => {
+                gameState.eco_power += 20;
+                gameState.bear_love += 20;
+                gameState.gf_love -= 20;
+                gameState.anger_count += 1;
+            },
+            message:
+            "뚜벅뚜벅 걸어가며 탄소 배출 제로를 실현하자 북극곰이 윈드밀 댄스를 춥니다! 하지만 1시간을 길바닥에서 기다린 여자친구의 분노 게이지가 폭발 직전입니다."
+        }
+    ]
+},
+
+{
+    question: "질문 3: 여자친구와의 데이트, 뭐가 좋을까?",
+    choices: [
+        {
+            text: "🎬 영화 보기",
+            effect: () => {
+                gameState.eco_power -= 10;
+                gameState.gf_love += 15;
+                gameState.bear_love -= 10;
+            },
+            message:
+            "대형 스크린과 빵빵한 에어컨 속에서 여자친구와 달콤한 영화 데이트 성공! 하지만 영화관의 엄청난 전력 소비로 인해 북극곰의 빙하가 반 토막 났습니다."
+        },
+
+        {
+            text: "🗑️ 플로깅 하기",
+            effect: () => {
+                gameState.eco_power += 25;
+                gameState.bear_love += 25;
+                gameState.gf_love -= 15;
+            },
+            message:
+            "데이트 중에 집게를 들고 쓰레기를 줍는 당신의 숭고한 모습에 북극곰이 첫눈에 반했습니다! 반면 여자친구는 '내가 지금 인간 빗자루냐'라며 허리를 붙잡고 통곡합니다."
+        }
+    ]
+},
+
+{
+    question: "질문 4: 여자친구 생일 선물은?",
+    choices: [
+        {
+            text: "🎁 여자친구가 원하던 선물",
+            effect: () => {
+                gameState.eco_power -= 25;
+                gameState.gf_love += 25;
+                gameState.bear_love -= 20;
+            },
+            message:
+            "상자 안에 상자, 그 안에 또 상자가 있는 마트료시카 급 포장 선물에 여자친구가 감동합니다! 하지만 엄청난 종이 낭비로 인해 북극곰의 집이 완전히 녹아내려 이산가족이 되었습니다."
+        },
+
+        {
+            text: "🌱 친환경 선물",
+            effect: () => {
+                gameState.eco_power += 25;
+                gameState.bear_love += 30;
+                gameState.gf_love -= 25;
+                gameState.anger_count += 2;
+            },
+            message:
+            "친환경 텀블러와 상추 모종을 선물하자 북극곰이 청혼 반지를 만지작거립니다! 여자친구는 멍한 표정으로 선물과 당신을 번갈아 보더니 침묵을 선언했습니다."
+        }
+    ]
+}
+
+];
+
+function updateStatus() {
+
+    document.getElementById("status").innerHTML = `
+        🌍 환경 점수: ${gameState.eco_power}<br>
+        ❤️ 여자친구 호감도: ${gameState.gf_love}<br>
+        🐻‍❄️ 북극곰 호감도: ${gameState.bear_love}<br>
+        👊 등짝 스매싱 횟수: ${gameState.anger_count}
+    `;
+}
+
+function renderQuestion() {
+
+    if(gameState.current_stage >= questions.length){
+        showEnding();
+        return;
+    }
+
+    const q = questions[gameState.current_stage];
+
+    document.getElementById("question").innerText = q.question;
+
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+
+    q.choices.forEach(choice => {
+
+        const btn = document.createElement("button");
+
+        btn.innerText = choice.text;
+
+        btn.onclick = () => {
+
+            choice.effect();
+
+            document.getElementById("message").innerText =
+                choice.message;
+
+            gameState.current_stage++;
+
+            updateStatus();
+
+            setTimeout(() => {
+                renderQuestion();
+            }, 2000);
+        };
+
+        choicesDiv.appendChild(btn);
+
+    });
+
+}
+
+function showEnding(){
+
+    document.getElementById("question").innerHTML = "";
+    document.getElementById("choices").innerHTML = "";
+
+    const message = document.getElementById("message");
+
+    if(gameState.eco_power >= 40 || gameState.bear_love >= 60){
+
+        message.innerHTML = `
+        <div class="ending">
+        🐻‍❄️ [HAPPY END] 인간-북극곰 커플 탄생!
+
+        당신의 눈물겨운 환경 사랑에 감동한 북극곰이 턱시도를 입고 당신에게 달려와 기습 프러포즈를 감행했습니다!
+
+        결국 당신은 화가 나서 떠나버린 여자친구를 뒤로한 채,
+        알래스카 빙하 위에서 북극곰과 성대하게 결혼식을 올립니다.
+
+        주례는 펭귄이 서 주었으며,
+        신혼여행은 얼음 동굴로 떠나
+        매일 연어 사냥을 하며 행복하게 살아갑니다.
+
+        야호!
+        </div>
+        `;
+
+    } else {
+
+        message.innerHTML = `
+        <div class="ending">
+        🌪️ [BAD END] 불타는 지구, 그리고 눈물의 장례식
+
+        여자친구의 마음을 얻는 데 성공한 당신!
+
+        마침내 꿈에 그리던 초호화 결혼식을 올리고
+        하와이로 신혼여행을 떠납니다.
+
+        하지만 그동안 당신이 뿜어낸 탄소 때문에
+        거대한 기후재난 급 초특급 태풍이 발생합니다!
+
+        결국 신혼여행 첫날 밤,
+        두 사람은 태풍으로 인한 사고로 영원한 잠에 빠져듭니다.
+
+        며칠 뒤,
+        당신과 여자친구의 장례식장에
+        검은 상복을 입은 북극곰이 찾아와
+        사랑의 언어를 속삭이며 울부짖습니다...
+        </div>
+        `;
+    }
+
+    const restartBtn = document.createElement("button");
+    restartBtn.className = "restart-btn";
+    restartBtn.innerText = "🔄 다시 하기";
+
+    restartBtn.onclick = () => {
+        location.reload();
+    };
+
+    document.getElementById("choices").appendChild(restartBtn);
+
+}
+
+updateStatus();
+renderQuestion();
+
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 충격 실화 🚨 북극곰과의 위험한 로맨스</title>
+    <style>
+        /* 중국 광고 특유의 근본 없는 쌈마이 네온 그라데이션 */
+        body {
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00);
+            background-size: 400% 400%;
+            animation: BizarreBackground 5s ease infinite;
+            font-family: 'Impact', 'Comic Sans MS', 'Malgun Gothic', sans-serif;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes BizarreBackground {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 게임 컨테이너: 킹받는 황금색 번쩍임 테두리 */
+        .game-container {
+            background: rgba(0, 0, 0, 0.85);
+            border: 8px solid #ffcc00;
+            box-shadow: 0 0 30px #ff00ff, inset 0 0 20px #00ff00;
+            border-radius: 30px;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            animation: ContainerPulse 1s infinite alternate;
+        }
+
+        @keyframes ContainerPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.02); }
+        }
+
+        /* 상태창: 마피아 시티 스타일 무조건 레벨99 */
+        .status-bar {
+            display: flex;
+            justify-content: space-around;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: #222;
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px dashed #ff0055;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* 질문 텍스트가 가만히 있지 못하게 흔들기 */
+        #question {
+            font-size: 1.8rem;
+            color: #ffff00;
+            text-shadow: 3px 3px 0px #ff0000;
+            margin-bottom: 25px;
+            animation: CrazyShake 0.3s infinite;
+        }
+
+        @keyframes CrazyShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-3px, 2px) rotate(-1deg); }
+            40% { transform: translate(3px, -1px) rotate(1deg); }
+            60% { transform: translate(-1px, -2px) rotate(0deg); }
+            80% { transform: translate(2px, 2px) rotate(1deg); }
+            100% { transform: translate(1px, -1px) rotate(-1deg); }
+        }
+
+        /* 선택지 버튼: 중국 광고의 '클릭 유도' 스타일 */
+        .choice-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(180deg, #ff0055, #990022);
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 15px;
+            margin: 12px 0;
+            border: 4px solid #ffffff;
+            border-radius: 50px;
+            cursor: pointer;
+            text-shadow: 2px 2px 2px #000;
+            box-shadow: 0 5px 0 #550011, 0 10px 20px rgba(0,0,0,0.5);
+            transition: all 0.1s;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(180deg, #00ffcc, #006655);
+            color: #000;
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 0 #003322, 0 15px 30px rgba(0,255,200,0.6);
+        }
+
+        .choice-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #003322;
+        }
+
+        /* 엔딩 연출: 미친 시각 효과 */
+        .ending {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            padding: 20px;
+            border-radius: 20px;
+            animation: FlashBang 0.5s infinite alternate;
+        }
+
+        .happy-bg {
+            background: linear-gradient(to bottom, #ff00a0, #7a00ff);
+            border: 5px double #ffff00;
+        }
+
+        .bad-bg {
+            background: linear-gradient(to bottom, #ff3300, #000000);
+            border: 5px double #ff0000;
+        }
+
+        @keyframes FlashBang {
+            0% { box-shadow: 0 0 20px #ff0000; }
+            100% { box-shadow: 0 0 50px #00ffff; }
+        }
+
+        /* 살아 움직이는 이모지 캐릭터들 */
+        .crazy-avatar {
+            font-size: 5rem;
+            display: inline-block;
+            animation: SpinAndBounce 2s infinite linear;
+            margin: 20px;
+        }
+
+        @keyframes SpinAndBounce {
+            0% { transform: translateY(0) rotate(0deg) scale(1); }
+            25% { transform: translateY(-20px) rotate(15deg) scale(1.2); }
+            50% { transform: translateY(0) rotate(0deg) scale(1); }
+            75% { transform: translateY(-20px) rotate(-15deg) scale(1.2); }
+            100% { transform: translateY(0) rotate(360deg) scale(1); }
+        }
+
+        /* 다시하기 버튼: VIP 특권 느낌 */
+        .restart-btn {
+            background: linear-gradient(90deg, #ffff00, #ffcc00);
+            color: #000;
+            font-size: 1.8rem;
+            font-weight: 900;
+            padding: 20px 40px;
+            border: 5px solid #000;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 0 20px #ffff00;
+            animation: HeartBeat 0.6s infinite alternative;
+        }
+
+        @keyframes HeartBeat {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- 상태창 (임시 데이터 연동용 구조) -->
+    <div class="status-bar">
+        <div class="status-item">🌳 에코 파워: <span id="eco-power">LV.1</span></div>
+        <div class="status-item">❤️ 곰의 호감도: <span id="bear-love">0%</span></div>
+    </div>
+
+    <!-- 살아 움직이는 캐릭터 구역 -->
+    <div id="character-zone">
+        <div class="crazy-avatar" id="avatar">🐻‍❄️</div>
+    </div>
+
+    <!-- 질문 및 선택지 구역 -->
+    <div id="question">여기에 기상천외한 질문이 들어갑니다!</div>
+    <div id="message"></div>
+    <div id="choices"></div>
+</div>
+
+<script>
+// 기존 가상 데이터 (테스트용)
+let gameState = {
+    eco_power: 50,
+    bear_love: 70
+};
+
+function updateStatus() {
+    document.getElementById("eco-power").innerText = `LV.${gameState.eco_power}`;
+    document.getElementById("bear-love").innerText = `${gameState.bear_love}%`;
+}
+
+function renderQuestion() {
+    // 임시로 작동 확인을 위한 버튼 생성용 (원래 본인 코드의 데이터가 들어갈 자리)
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+    
+    const testBtn = document.createElement("button");
+    testBtn.className = "choice-btn";
+    testBtn.innerText = "👉 [선택] 북극곰에게 싸이월드 일촌 신청하기";
+    testBtn.onclick = () => showEnding();
+    choicesDiv.appendChild(testBtn);
+}
+
+// ---------------- 여기서부터 요청하신 엔딩 소스 수정본 ----------------
+function showEnding(){
+
+    document.getElementById("question").innerHTML = "🚨 충격적인 결말!! 🚨";
+    document.getElementById("choices").innerHTML = "";
+
+    const message = document.getElementById("message");
+    const avatar = document.getElementById("avatar");
+
+    if(gameState.eco_power >= 40 || gameState.bear_love >= 60){
+        
+        // 해피엔딩 시 캐릭터 광폭화 (턱시도 곰으로 진화)
+        avatar.innerText = "🤵‍♂️🐻‍❄️";
+        avatar.style.animation = "SpinAndBounce 0.5s infinite linear"; // 속도 4배속
+
+        message.innerHTML = `
+        <div class="ending happy-bg">
+        <h2>🔥 [HAPPY END] 인간-북극곰 커플 탄생! 🔥</h2>
+        <p>당신의 눈물겨운 환경 사랑에 감동한 북극곰이 <strong>최고급 명품 턱시도(Lv.99)</strong>를 입고 당신에게 달려와 기습 프러포즈를 감행했습니다!</p>
+        <p>결국 당신은 화가 나서 지구를 떠나버린 여자친구(Lv.1)를 뒤로한 채, <strong>알래스카 100성급 빙하 호텔</strong> 위에서 북극곰과 성대하게 세기말 결혼식을 올립니다.</p>
+        <p>🐧 주례는 전설의 일진 펭귄이 서 주었으며, 신혼여행은 최고급 다이아몬드 얼음 동굴로 떠나 매일 연어 9999마리를 사냥하며 핵이득 행복 라이프를 살아갑니다!</p>
+        <h3 style="color:#ffff00; font-size:2rem; margin:10px 0;">🎉 축하합니다! 당신은 전설의 곰 사냥꾼! 🎉</h3>
+        </div>
+        `;
+
+    } else {
+
+        // 배드엔딩 시 캐릭터 파괴 (태풍 발생)
+        avatar.innerText = "🌪️💀😭";
+        avatar.style.animation = "CrazyShake 0.1s infinite"; // 미친듯이 진동
+
+        message.innerHTML = `
+        <div class="ending bad-bg">
+        <h2>😱 [BAD END] 불타는 지구, 그리고 눈물의 장례식 😱</h2>
+        <p>여자친구의 마음을 얻는 데 성공한 당신! 마침내 꿈에 그리던 <strong>초호화 억만장자 결혼식</strong>을 올리고 하와이로 신혼여행을 떠납니다!</p>
+        <p><strong>하지만!!!! 🚨🚨</strong><br> 그동안 당신이 에어컨 켜고 뿜어낸 탄소 때문에 지구에 거대한 기후재난 급 초특급 태풍이 로그인했습니다!</p>
+        <p>결국 신혼여행 첫날 밤, 두 사람은 초속 99m의 태풍으로 인한 불의의 사고로 영원한 잠에 빠져듭니다...</p>
+        <p>며칠 뒤, 당신과 여자친구의 장례식장에 <strong>구찌 블랙 상복을 입은 북극곰</strong>이 찾아와 인간의 언어로 울부짖으며 조의금으로 연어를 내고 사라집니다... 😭</p>
+        </div>
+        `;
+    }
+
+    const restartBtn = document.createElement("button");
+    restartBtn.className = "restart-btn";
+    restartBtn.innerText = "⚡ 무 료 복 구 하 기 (다시 하기) ⚡";
+
+    restartBtn.onclick = () => {
+        location.reload();
+    };
+
+    document.getElementById("choices").appendChild(restartBtn);
+
+}
+
+// 실행
+updateStatus();
+renderQuestion();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 [⚠️광고] 북극곰이 내 여친을 뺏으려 한다 🚨</title>
+    <style>
+        /* 배경은 사정없이 번쩍이지만 가독성을 방해하지 않게 채도를 조절한 광기 */
+        body {
+            background: linear-gradient(120deg, #ff0055, #000000, #00ffcc, #000000, #ffff00);
+            background-size: 300% 300%;
+            animation: MegaCrazyBg 3s linear infinite;
+            font-family: 'Arial Black', 'Malgun Gothic', sans-serif;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes MegaCrazyBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* [핵심] 글씨가 무조건 잘 보이도록 뒷배경을 완벽한 블랙 암막으로 처리 */
+        .game-container {
+            background: #000000; /* 무조건 잘 보이게 순수 블랙 */
+            border: 10px solid #ffff00;
+            outline: 5px solid #ff00ff;
+            box-shadow: 0 0 50px #ff0000, inset 0 0 30px #00ff00;
+            border-radius: 40px;
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 40px 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 전설의 중국 광고 레이아웃 - 좌우 킹받는 배너 (가독성 방해 안 됨) */
+        .ad-banner-left, .ad-banner-right {
+            position: fixed;
+            top: 20%;
+            width: 120px;
+            background: #ffcc00;
+            color: #000;
+            padding: 15px 5px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            border: 4px solid #fff;
+            box-shadow: 5px 5px 0 #000;
+            text-align: center;
+            animation: BannerDance 0.8s infinite alternate;
+        }
+        .ad-banner-left { left: 10px; }
+        .ad-banner-right { right: 10px; }
+
+        @keyframes BannerDance {
+            0% { transform: translateY(0) rotate(-5deg); }
+            100% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* 상태창: 고대비 형광색 세팅 */
+        .status-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #111;
+            padding: 20px;
+            border-radius: 20px;
+            border: 4px solid #00ffcc;
+            margin-bottom: 30px;
+        }
+
+        .status-item {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 3px 3px 0px #ff0055;
+        }
+
+        /* [필독] 질문 텍스트: 검은색 외곽선(Stroke)을 줘서 무조건 읽히게 만듦 */
+        #question {
+            font-size: 2.3rem;
+            color: #ffff00;
+            font-weight: 900;
+            /* 글자 테두리 빡세게 주기 */
+            -webkit-text-stroke: 2px #000000;
+            text-shadow: 4px 4px 0px #ff0000, 6px 6px 0px #000;
+            margin-bottom: 35px;
+            line-height: 1.3;
+            animation: Tremble 0.15s infinite;
+        }
+
+        @keyframes Tremble {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            100% { transform: translate(-1px, -1px) rotate(0.5deg); }
+        }
+
+        /* 진짜 움직이는 이모지 캐릭터 구역 */
+        .crazy-avatar {
+            font-size: 6rem;
+            display: inline-block;
+            animation: SuperBounce 1s infinite alternate cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 20px 0;
+            filter: drop-shadow(0 0 15px #fff);
+        }
+
+        @keyframes SuperBounce {
+            0% { transform: translateY(0) scale(1) rotate(-10deg); }
+            100% { transform: translateY(-40px) scale(1.3) rotate(10deg); }
+        }
+
+        /* 선택지 버튼: 클릭 안 하면 큰일날 것 같은 비주얼 */
+        .choice-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(180deg, #00ff00, #006600);
+            color: #ffffff;
+            font-size: 1.6rem;
+            font-weight: 900;
+            padding: 20px;
+            margin: 15px 0;
+            border: 5px solid #ffffff;
+            border-radius: 20px;
+            cursor: pointer;
+            -webkit-text-stroke: 1px #000;
+            text-shadow: 3px 3px 0px #000;
+            box-shadow: 0 8px 0 #003300, 0 15px 25px rgba(0,0,0,0.7);
+            transition: all 0.1s;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(180deg, #ffff00, #ff6600);
+            color: #000000;
+            -webkit-text-stroke: 0px;
+            text-shadow: none;
+            transform: scale(1.05);
+            box-shadow: 0 8px 0 #993300, 0 15px 30px rgba(255,102,0,0.8);
+        }
+
+        /* 엔딩 박스: 내부 텍스트 가독성 최우선 */
+        .ending {
+            font-size: 1.4rem;
+            line-height: 1.9;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: left; /* 정렬을 왼쪽으로 해서 장문의 가독성 확보 */
+            border: 8px outset #fff;
+            background: #111111; /* 글자가 보여야 하므로 내부를 어둡게 고정 */
+        }
+
+        .ending h2 {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-top: 0;
+            -webkit-text-stroke: 1px #000;
+        }
+
+        .happy-title { color: #ff00ff; text-shadow: 3px 3px 0 #fff; }
+        .bad-title { color: #ff3300; text-shadow: 3px 3px 0 #ffff00; }
+
+        /* 강조 텍스트 */
+        .ending strong {
+            color: #ffff00;
+            background-color: #ff0055;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 1.5rem;
+        }
+
+        /* 다시하기 버튼: 극도의 VIP 감성 */
+        .restart-btn {
+            background: linear-gradient(90deg, #ff00ff, #00ffff);
+            color: #000000;
+            font-size: 2rem;
+            font-weight: 900;
+            padding: 25px 50px;
+            border: 6px solid #ffffff;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 0 40px #00ffff;
+            display: inline-block;
+            animation: MegaPulse 0.4s infinite alternate;
+        }
+
+        @keyframes MegaPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 킹받는 광고 사이드 배너 (광기 추가용) -->
+<div class="ad-banner-left">🎁 [무료]<br>북극곰<br>스킨 증정!</div>
+<div class="ad-banner-right">⚡ [경축]<br>전투력<br>9,999만!</div>
+
+<div class="game-container">
+    <!-- 상태창 -->
+    <div class="status-bar">
+        <div class="status-item">🌳 에코 환경 레벨: <span id="eco-power">LV.1</span></div>
+        <div class="status-item">❤️ 곰탱이 호감도: <span id="bear-love">0%</span></div>
+    </div>
+
+    <!-- 살아 숨쉬는 캐릭터 구역 -->
+    <div id="character-zone">
+        <div class="crazy-avatar" id="avatar">🐻‍❄️</div>
+    </div>
+
+    <!-- 질문 및 선택지 구역 -->
+    <div id="question">🚨 [긴급 상황] 여친이 에어컨을 18도로 틀었다! 당신의 선택은?!</div>
+    <div id="message"></div>
+    <div id="choices"></div>
+</div>
+
+<script>
+// 가상 데이터 (테스트용)
+let gameState = {
+    eco_power: 99,
+    bear_love: 85
+};
+
+function updateStatus() {
+    document.getElementById("eco-power").innerText = `LV.${gameState.eco_power}`;
+    document.getElementById("bear-love").innerText = `${gameState.bear_love}%`;
+}
+
+function renderQuestion() {
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+    
+    const testBtn = document.createElement("button");
+    testBtn.className = "choice-btn";
+    testBtn.innerText = "⚡ [선택] 당장 에어컨 리모컨을 부수고 북극곰을 지킨다";
+    testBtn.onclick = () => showEnding();
+    choicesDiv.appendChild(testBtn);
+}
+
+// ---------------- 엔딩 미친놈 매운맛 + 가독성 극대화 버전 ----------------
+function showEnding(){
+
+    // 상단 타이틀 자체를 킹받게 변경
+    document.getElementById("question").innerHTML = "🚨 탕후루보다 달콤하고 마라탕보다 매운 결말!! 🚨";
+    document.getElementById("choices").innerHTML = "";
+
+    const message = document.getElementById("message");
+    const avatar = document.getElementById("avatar");
+
+    if(gameState.eco_power >= 40 || gameState.bear_love >= 60){
+        
+        // 해피엔딩 시 곰 미쳐날뜀
+        avatar.innerText = "🤵‍♂️❤️🐻‍❄️";
+        avatar.style.animation = "SuperBounce 0.2s infinite alternative"; // 광속 바운스
+
+        message.innerHTML = `
+        <div class="ending" style="border-color: #ff00ff;">
+            <h2 class="happy-title">🤵‍♂️ [HAPPY END] 인간-북극곰 세기말 커플 성립!!</h2>
+            <p>당신의 광기 어린 환경 사랑에 감동의 눈물을 흘린 북극곰이 <strong>이태리 장인이 한 땀 한 땀 만든 VIP 턱시도(강화 수치 +99)</strong>를 입고 기습 프러포즈를 감행했습니다!</p>
+            <p>결국 당신은 빡쳐서 지구를 떠나버린 전 여친(전투력 1)을 칼같이 차단하고, <strong>알래스카 7성급 빙하 무도회장</strong>에서 북극곰과 초호화 결혼식을 올립니다.</p>
+            <p>🐧 주례는 고등어 래퍼 펭귄이 서 주었으며, 신혼여행은 최고급 다이아몬드 얼음 동굴로 떠나 <strong>매일 싱싱한 연어 9999마리를 강제 포식</strong>하며 숨 막히게 행복하게 살아갑니다. 야호-!!!</p>
+        </div>
+        `;
+
+    } else {
+
+        // 배드엔딩 시 지구 멸망 비주얼
+        avatar.innerText = "🌪️☠️🌋";
+        avatar.style.animation = "Tremble 0.05s infinite"; // 극한의 진동
+
+        message.innerHTML = `
+        <div class="ending" style="border-color: #ff3300;">
+            <h2 class="bad-title">🌪️ [BAD END] 지구 폭발, 그리고 눈물의 피날레</h2>
+            <p>여친의 마음을 저격하는 데 성공한 당신! 마침내 꿈에 그리던 <strong>초호화 강남 빌딩 통임대 결혼식</strong>을 올리고 하와이로 신혼여행을 떠납니다.</p>
+            <p><strong>하지만 그 순간!!! 🚨🚨</strong></p>
+            <p>그동안 당신이 생각 없이 뿜어낸 이산화탄소 스노우볼이 굴러와 <strong>시속 999km짜리 기후재난 급 핵폭탄 태풍</strong>을 소환해 버렸습니다!</p>
+            <p>결국 신혼여행 첫날 밤, 두 사람은 태풍에 날아온 야자수에 맞아 영원한 잠에 빠져듭니다.</p>
+            <p>며칠 뒤, 두 사람의 장례식장에 <strong>샤넬 블랙 명품 상복을 빼입은 북극곰</strong>이 찾아와 조의금으로 연어를 던지며 눈물을 흘립니다... 슬픈 전설의 시작입니다...</p>
+        </div>
+        `;
+    }
+
+    // 다시하기 버튼 생성
+    const restartBtn = document.createElement("button");
+    restartBtn.className = "restart-btn";
+    restartBtn.innerText = "💎 [무료] 처음부터 다시 환생하기 💎";
+
+    restartBtn.onclick = () => {
+        location.reload();
+    };
+
+    document.getElementById("choices").appendChild(restartBtn);
+}
+
+// 실행 코드
+updateStatus();
+renderQuestion();
+</script>
+
+</body>
+</html>
